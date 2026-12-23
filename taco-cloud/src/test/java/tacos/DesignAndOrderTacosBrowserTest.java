@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.htmlunit.HtmlUnitDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -48,11 +50,9 @@ public class DesignAndOrderTacosBrowserTest {
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
 
-    // อยู่ที่หน้า /cart -> กดออกแบบทาโก้เพิ่ม
     clickBuildAnotherTaco();
     buildAndSubmitATaco("Another Taco", "COTO", "CARN", "JACK", "LETC", "SRCR");
 
-    // อยู่ที่หน้า /cart -> กดไปหน้าชำระเงิน (/orders/current)
     clickProceedToCheckout();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
@@ -107,6 +107,12 @@ public class DesignAndOrderTacosBrowserTest {
   private void doRegistration(String username, String password) {
     browser.findElement(By.linkText("here")).click();
     assertThat(browser.getCurrentUrl()).isEqualTo(registrationPageUrl());
+
+    WebDriverWait wait = new WebDriverWait(browser, Duration.ofSeconds(10));
+    wait.until(ExpectedConditions.presenceOfElementLocated(By.name("username")));
+    wait.until(ExpectedConditions.presenceOfElementLocated(By.name("password")));
+    wait.until(ExpectedConditions.presenceOfElementLocated(By.name("confirm")));
+
     browser.findElement(By.name("username")).sendKeys(username);
     browser.findElement(By.name("password")).sendKeys(password);
     browser.findElement(By.name("confirm")).sendKeys(password);
@@ -197,7 +203,6 @@ public class DesignAndOrderTacosBrowserTest {
 
   private void submitEmptyOrderForm() {
     assertThat(browser.getCurrentUrl()).isEqualTo(currentOrderDetailsPageUrl());
-    // เคลียร์ค่าที่ระบบดึงจากโปรไฟล์ User มาเติมให้อัตโนมัติ
     fillField("input#deliveryName", "");
     fillField("input#deliveryStreet", "");
     fillField("input#deliveryCity", "");
